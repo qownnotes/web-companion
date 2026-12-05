@@ -12,7 +12,7 @@
   "scripts": {
     "lint": "eslint \"**/*.{js,vue}\"",
     "format": "prettier --write \"**/*.{js,vue,scss,html,md,json}\" --ignore-path .gitignore",
-    "test": "echo \"No test specified\" && exit 0",
+    "test": "node --test",
     "link-firefox": "ln -sf ./manifest.firefox.json ./src-bex/manifest.json",
     "link-chrome": "ln -sf ./manifest.chrome.json ./src-bex/manifest.json",
     "dev": "quasar dev -m bex",

@@ -1,5 +1,8 @@
 <template>
-  <q-dialog v-model="dialog">
+  <q-dialog
+    :model-value="modelValue"
+    @update:model-value="$emit('update:modelValue', $event)"
+  >
     <q-card>
       <q-card-section>
         <div class="text-h6">{{ getLocale("NewBookmark") }}</div>
@@ -11,7 +14,7 @@
             <q-input
               tabindex="1"
               clearable
-              @keyup.enter="storeBookmark"
+              @keyup.enter="saveFromInput"
               v-model="editedBookmark.name"
               autofocus
               :label="getLocale('LinkName')"
@@ -25,7 +28,7 @@
             <q-input
               tabindex="3"
               clearable
-              @keyup.enter="storeBookmark"
+              @keyup.enter="saveFromInput"
               v-model="editedBookmark.description"
               :label="getLocale('Description')"
             >
@@ -41,7 +44,7 @@
               tabindex="2"
               clearable
               type="url"
-              @keyup.enter="storeBookmark"
+              @keyup.enter="saveFromInput"
               v-model="editedBookmark.url"
               :label="getLocale('URL')"
             >
@@ -53,6 +56,23 @@
         </div>
       </q-card-section>
 
+      <div aria-live="polite">
+        <q-card-section v-if="similarBookmarks.length" class="q-pt-none">
+          <q-banner dense rounded class="bg-amber-2 text-dark">
+            <template #avatar>
+              <q-icon name="warning" />
+            </template>
+            <div>{{ getLocale("SimilarBookmarksWarning") }}</div>
+            <ul class="similar-bookmarks q-mb-none q-pl-md">
+              <li v-for="(match, index) in similarBookmarks" :key="index">
+                <strong v-if="match.name">{{ match.name }} — </strong>
+                {{ match.url }}
+              </li>
+            </ul>
+          </q-banner>
+        </q-card-section>
+      </div>
+
       <q-card-actions align="right">
         <q-btn
           flat
@@ -63,7 +83,10 @@
         />
         <q-btn
           flat
-          :label="getLocale('Ok')"
+          :label="
+            getLocale(similarBookmarks.length ? 'SaveBookmarkAnyway' : 'Ok')
+          "
+          :disable="loadingBookmarks"
           color="primary"
           tabindex="4"
           @click="storeBookmark"
@@ -74,14 +97,15 @@
 </template>
 
 <script>
+import { findSimilarBookmarks } from "src/helpers/bookmarkSimilarity";
 import { getLocale } from "src/helpers/utils";
-import { defineComponent, reactive, ref } from "vue";
+import { computed, defineComponent, reactive } from "vue";
 import { QWebSocket } from "src/services/qwebsocket";
 
 export default defineComponent({
   name: "AddBookmarkDialog",
   props: {
-    model: {
+    modelValue: {
       type: Boolean,
       default: false,
     },
@@ -90,20 +114,32 @@ export default defineComponent({
       default: () => ({ name: "", description: "", url: "" }),
       required: true,
     },
+    bookmarks: {
+      type: Array,
+      required: true,
+    },
+    loadingBookmarks: {
+      type: Boolean,
+      default: false,
+    },
     webSocket: {
       type: QWebSocket,
       required: true,
     },
   },
+  emits: ["update:modelValue", "cancel", "bookmarkStored"],
   setup(props, { emit }) {
-    const dialog = ref(props.model);
     const editedBookmark = reactive(props.bookmark);
+    const similarBookmarks = computed(() =>
+      props.modelValue
+        ? findSimilarBookmarks(editedBookmark, props.bookmarks)
+        : [],
+    );
 
-    const storeBookmark = (event) => {
-      // // Prevent that pressing Enter to save bookmark triggers a 2nd dialog
-      // if (event) {
-      //   event.preventDefault();
-      // }
+    const storeBookmark = () => {
+      if (props.loadingBookmarks) {
+        return;
+      }
 
       const data = { type: "newBookmarks", data: [editedBookmark] };
 
@@ -113,15 +149,27 @@ export default defineComponent({
       });
     };
 
+    const saveFromInput = () => {
+      if (similarBookmarks.value.length === 0) {
+        storeBookmark();
+      }
+    };
+
     return {
-      dialog,
       editedBookmark,
+      similarBookmarks,
       storeBookmark,
+      saveFromInput,
       getLocale,
     };
   },
-  emits: ["cancel", "bookmarkStored"],
 });
 </script>
 
-<style scoped></style>
+<style scoped>
+.similar-bookmarks {
+  max-height: 8rem;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+</style>

@@ -1,5 +1,10 @@
 # QOwnNotes Web Companion Changelog
 
+## Unreleased
+
+- The New bookmark dialog now warns about existing bookmarks with a matching name or URL, lists the matches, and lets you save anyway
+  (for [#138](https://github.com/qownnotes/web-companion/issues/138))
+
 ## 2026.10.0
 
 - Context-menu actions now open the setup popup when user data consent or the security token is missing

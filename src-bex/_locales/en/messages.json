@@ -38,6 +38,12 @@
   "NewBookmark": {
     "message": "New bookmark"
   },
+  "SimilarBookmarksWarning": {
+    "message": "Similar bookmarks already exist:"
+  },
+  "SaveBookmarkAnyway": {
+    "message": "Save anyway"
+  },
   "Cancel": {
     "message": "Cancel"
   },

@@ -270,7 +270,9 @@
       <AddBookmarkDialog
         v-model="addBookmarkDialog"
         :bookmark="editedBookmark"
-        :webSocket="webSocket"
+        :bookmarks="bookmarks"
+        :loading-bookmarks="loadingBookmarks"
+        :web-socket="webSocket"
         @bookmark-stored="onBookmarkStored"
       />
       <EditBookmarkDialog
