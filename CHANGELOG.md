@@ -1,9 +1,10 @@
 # QOwnNotes Web Companion Changelog
 
-## Unreleased
+## 2026.12.0
 
 - The New bookmark dialog now warns about existing bookmarks with a matching name or URL, lists the matches, and lets you save anyway
   (for [#138](https://github.com/qownnotes/web-companion/issues/138))
+- The dependencies were updated
 
 ## 2026.10.0
 
